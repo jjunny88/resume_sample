@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUBIG 채용 평가 시스템 · 데모</title>
+<style>
+  :root{
+    --navy:#1E293B; --navy2:#1E3A8A; --ink:#334155; --sub:#64748B;
+    --line:#E2E8F0; --bg:#F6F7F9; --card:#FFFFFF; --soft:#F1F5F9;
+    --violet:#6D5EF5; --violet-soft:#EEECFE;
+    --green:#16A34A; --green-soft:#F0FDF4; --green-line:#BBF7D0;
+    --red:#DC2626; --red-soft:#FEF2F2; --red-line:#FECACA;
+    --amber:#D97706;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:14px; line-height:1.5; letter-spacing:-.01em;
+  }
+
+  /* header + tabs */
+  header{background:var(--navy);color:#fff;border-bottom:3px solid var(--violet)}
+  .head-in{max-width:1200px;margin:0 auto;padding:18px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:30px;height:30px;flex:none;display:block}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.2}
+  .brand .wordmark{font-size:11px;font-weight:800;letter-spacing:.32em;color:#C7D2FE;margin-bottom:3px}
+  .brand .sysname{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .brand p{font-size:11px;color:#B6C2D9;font-weight:500;margin-top:2px}
+  .demo-badge{font-size:11px;font-weight:700;color:#C7D2FE;border:1px solid #3B4C6B;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.04);white-space:nowrap}
+  .demo-badge b{color:#fff}
+  .tabs{max-width:1200px;margin:0 auto;padding:14px 24px 0;display:flex;gap:6px}
+  .tab{
+    padding:11px 20px;border:none;background:transparent;color:#93A3BD;font-family:inherit;
+    font-size:13.5px;font-weight:700;cursor:pointer;border-radius:9px 9px 0 0;position:relative;transition:.15s;letter-spacing:-.01em
+  }
+  .tab:hover{color:#fff}
+  .tab.active{background:var(--bg);color:var(--navy2)}
+  .tab .who{display:block;font-size:10px;font-weight:600;color:#7C8AA6;margin-top:1px}
+  .tab.active .who{color:var(--sub)}
+
+  .stage{max-width:1200px;margin:0 auto;padding:26px 24px 64px}
+  .view{display:none;animation:fade .3s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .panel-h{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+  .panel-h .k{font-size:11px;font-weight:700;color:var(--violet);letter-spacing:.04em;text-transform:uppercase}
+  .panel-h h2{font-size:15px;font-weight:800;color:var(--navy);margin-top:3px}
+  .panel-h p{font-size:12px;color:var(--sub);margin-top:3px}
+
+  /* ===== INPUT (mobile-like, centered narrow) ===== */
+  .input-wrap{max-width:400px;margin:0 auto}
+  .device-note{text-align:center;font-size:11.5px;color:var(--sub);margin-bottom:12px;line-height:1.5}
+  .device-note b{color:var(--violet);font-weight:700}
+  form{padding:16px 18px 18px}
+  .field{margin-bottom:13px}
+  label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:5px}
+  select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:#fff;transition:.15s}
+  select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .q-block{margin-top:6px;border-top:1px dashed var(--line);padding-top:12px}
+  .q-block .lead{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.03em;text-transform:uppercase;margin-bottom:9px}
+  .stage-chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .stage-chips button{font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer;transition:.15s}
+  .stage-chips button:hover{border-color:var(--violet);color:var(--violet)}
+  .stage-chips button.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+  .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  @media(max-width:960px){.qgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.qgrid{grid-template-columns:1fr}}
+  .qgrid .stage-col h4{font-size:12px;font-weight:800;color:var(--navy2);padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid var(--soft);display:flex;justify-content:space-between;align-items:baseline}
+  .qgrid .stage-col h4 small{font-size:10px;font-weight:700;color:var(--sub)}
+  .qgrid .qbar{margin-bottom:9px}
+  .qgrid .qbar-top .name{font-size:10.5px}
+  .qgrid .track{height:6px}
+  .disc-row{display:grid;grid-template-columns:1fr 120px 64px;align-items:center;gap:10px;margin-bottom:10px}
+  .disc-row:last-child{margin-bottom:0}
+  .disc-name{font-size:11.5px;color:var(--ink);line-height:1.3}
+  .disc-name em{font-style:normal;color:var(--sub);font-size:10px;margin-right:5px;font-weight:700}
+  .disc-scale{position:relative;height:18px}
+  .disc-line{position:absolute;top:50%;left:0;right:0;height:2px;background:var(--soft);border-radius:2px}
+  .disc-dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.12)}
+  .disc-dot.p{background:#16A34A}.disc-dot.f{background:#94A3B8}
+  .disc-val{font-size:11px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  .disc-val.ok{color:var(--navy)}.disc-val.warn{color:var(--amber)}
+  .delta{font-size:10px;font-weight:800;margin-left:6px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .delta.warn{color:var(--amber)}
+
+  /* 지원자 현황 */
+  .cand-row{display:grid;grid-template-columns:110px 44px 1fr 84px;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--soft)}
+  .cand-row:last-child{border-bottom:none}
+  .cand-name{font-size:12.5px;font-weight:700;color:var(--navy)}
+  .cand-job{font-size:11px;color:var(--sub)}
+  .cand-steps{display:flex;align-items:center;gap:5px}
+  .step-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--soft);color:var(--sub);flex:none}
+  .step-dot.done{background:var(--navy2);color:#fff}
+  .step-dot.fail{background:var(--red);color:#fff}
+  .step-line{width:14px;height:2px;background:var(--line);flex:none}
+  .badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;text-align:center}
+  .badge.ing{background:#EFF6FF;color:#1D4ED8}
+  .badge.pass{background:var(--green-soft);color:var(--green)}
+  .badge.fail{background:var(--red-soft);color:var(--red)}
+
+  /* 채용 직무별 진행 현황 */
+  .pos-head{display:grid;grid-template-columns:210px 1fr 110px;align-items:center;gap:14px;padding:0 12px 9px;border-bottom:2px solid var(--line);margin-bottom:4px}
+  .pos-head .ph-title{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.03em}
+  .pos-head .ph-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .pos-head .ph-stages span{font-size:11px;font-weight:800;color:var(--sub);text-align:center}
+  .pos-head .ph-stages span.done{color:var(--green)}
+  .pos-head .ph-to{font-size:11px;font-weight:800;color:var(--sub);text-align:right}
+
+  .pos-group{margin-bottom:14px}
+  .pos-group:last-child{margin-bottom:0}
+  .pos-group-h{font-size:11px;font-weight:800;color:var(--violet);letter-spacing:.06em;text-transform:uppercase;padding:10px 12px 7px}
+  .pos-row{display:grid;grid-template-columns:210px 1fr 110px;align-items:center;gap:14px;padding:9px 12px;border-radius:9px}
+  .pos-row:hover{background:var(--soft)}
+  .pos-info .team{font-size:10.5px;font-weight:700;color:var(--sub);margin-bottom:1px}
+  .pos-info .title{font-size:13px;font-weight:800;color:var(--navy)}
+  .pos-info .open{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .pos-info .open .hot{color:var(--red);font-weight:700}
+
+  .pos-cells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .pcell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0}
+  .pdot{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--line);flex:none;transition:.2s;position:relative}
+  .pdot.filled{border-color:transparent}
+  .pdot.s1{background:#93A9E8}.pdot.s2{background:#5B7BD4}
+  .pdot.s3{background:#3B5BC0}.pdot.sf{background:#1E3A8A}
+  .pdot.sdone{background:var(--green)}
+  .pdot.here{box-shadow:0 0 0 4px rgba(30,58,138,.14)}
+  .pdot.done-here{box-shadow:0 0 0 4px rgba(22,163,74,.16)}
+  .pnum{font-size:13px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+  .pnum.zero{color:#CBD5E1;font-weight:600}
+  .pcell.is-here .pnum{color:var(--navy2)}
+  .pcell.done .pnum{color:var(--green)}
+
+  .pos-to{text-align:right;font-size:11px;color:var(--sub);line-height:1.5}
+  .pos-to .n{font-size:15px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .pos-to .ok{color:var(--green);font-weight:800}
+
+  /* 불합격 안내 */
+  .reject-grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  @media(max-width:840px){.reject-grid{grid-template-columns:1fr}}
+  .rej-item{padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.15s}
+  .rej-item:hover{border-color:var(--violet)}
+  .rej-item.on{border-color:var(--violet);background:var(--violet-soft)}
+  .rej-item .top{display:flex;justify-content:space-between;align-items:baseline}
+  .rej-item .nm{font-size:13px;font-weight:800;color:var(--navy)}
+  .rej-item .st{font-size:10.5px;font-weight:700;color:var(--red)}
+  .rej-item .lo{font-size:11px;color:var(--sub);margin-top:3px}
+  .rej-item .sent-tag{font-size:10px;font-weight:800;color:var(--green)}
+  .empty-hint{padding:60px 20px;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.7}
+  .rej-sec{font-size:11px;font-weight:800;color:var(--violet);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+  .basis-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .basis-name{flex:1;font-size:11.5px;color:var(--ink)}
+  .basis-name em{font-style:normal;color:var(--sub);font-size:10px;margin-right:5px;font-weight:700}
+  .basis-track{width:120px;background:var(--soft);border-radius:5px;height:7px;overflow:hidden;flex:none}
+  .basis-fill{height:100%;border-radius:5px}
+  .basis-num{width:26px;text-align:right;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+  .letter{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#FDFDFC;font-size:12.5px;line-height:1.85;color:var(--ink);white-space:pre-line}
+  .letter b{color:var(--navy)}
+  .letter-actions{display:flex;gap:8px;margin-top:12px}
+  .letter-actions button{font-family:inherit;font-size:12px;font-weight:700;padding:9px 16px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);transition:.15s}
+  .letter-actions button:hover{border-color:var(--violet);color:var(--violet)}
+  .letter-actions button.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+  .letter-actions button.primary:hover{background:var(--navy)}
+  .q-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}
+  .q-item .qt{font-size:12px;color:var(--ink);flex:1;line-height:1.35}
+  .q-item .qt b{color:var(--violet);font-weight:700;margin-right:5px}
+  .score{display:flex;gap:3px;flex:none}
+  .score button{width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;transition:.12s}
+  .score button:hover{border-color:var(--violet);color:var(--violet)}
+  .score button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+  .pass-toggle{display:flex;gap:8px;margin-top:6px}
+  .pass-toggle button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer;transition:.12s}
+  .pass-toggle button.on-pass{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .pass-toggle button.on-fail{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .submit{width:100%;margin-top:15px;padding:12px;border:none;border-radius:10px;background:var(--navy2);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:.15s}
+  .submit:hover{background:#172d6b}
+  .submit:active{transform:translateY(1px)}
+  .form-note{font-size:11px;color:var(--sub);text-align:center;margin-top:9px;line-height:1.5}
+
+  /* submitted confirm (input view stays clean, no dashboard) */
+  .confirm{max-width:400px;margin:16px auto 0;background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px 18px;text-align:center;display:none}
+  .confirm.show{display:block;animation:fade .3s}
+  .confirm .big{font-size:14px;font-weight:800;color:var(--green);margin-bottom:4px}
+  .confirm .sm{font-size:12px;color:#166534;line-height:1.5}
+  .confirm .again{margin-top:12px;font-size:12px;color:var(--sub);background:none;border:none;text-decoration:underline;cursor:pointer;font-family:inherit}
+
+  /* ===== DASHBOARD ===== */
+  .dash{display:flex;flex-direction:column;gap:18px}
+  .dash-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+  .section-tag{font-size:11px;font-weight:700;color:var(--violet);letter-spacing:.04em;text-transform:uppercase}
+  .dash-hint{font-size:11.5px;color:var(--sub)}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:640px){.kpi-row{grid-template-columns:1fr 1fr}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--violet)}
+  .kpi .lab{font-size:11px;color:var(--sub);font-weight:600}
+  .kpi .val{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:13px;font-weight:700;color:var(--sub);margin-left:2px}
+  .kpi .sub{font-size:11px;color:var(--sub);margin-top:2px}
+  .kpi.accent::before{background:var(--green)} .kpi.accent .val{color:var(--green)}
+  .kpi.warn::before{background:var(--amber)}
+  .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:840px){.cards-2{grid-template-columns:1fr}}
+  .card-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+  .card-h h3{font-size:14px;font-weight:800;color:var(--navy)}
+  .card-h .meta{font-size:11px;color:var(--sub)}
+  .body{padding:16px 18px 18px}
+
+  .funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .funnel-row:last-child{margin-bottom:0}
+  .funnel-label{width:64px;font-size:12px;font-weight:700;color:var(--ink);flex:none}
+  .funnel-bar-wrap{flex:1;background:var(--soft);border-radius:7px;height:30px;overflow:hidden}
+  .funnel-bar{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--navy2),#3B5BC0);display:flex;align-items:center;padding-left:10px;color:#fff;font-size:12px;font-weight:700;transition:width .5s cubic-bezier(.22,1,.36,1);min-width:34px}
+  .funnel-meta{width:78px;font-size:11px;color:var(--sub);flex:none;text-align:right}
+  .funnel-meta b{color:var(--violet);font-weight:700}
+
+  .qbar{margin-bottom:11px}.qbar:last-child{margin-bottom:0}
+  .qbar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:8px}
+  .qbar-top .name{font-size:11.5px;color:var(--ink);line-height:1.3}
+  .qbar-top .name em{font-style:normal;color:var(--sub);font-size:10px;margin-right:5px;font-weight:700}
+  .qbar-top .num{font-size:12px;font-weight:800;color:var(--navy);flex:none;font-variant-numeric:tabular-nums}
+  .track{background:var(--soft);border-radius:6px;height:8px;overflow:hidden}
+  .fill{height:100%;border-radius:6px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+  .lt-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--soft)}
+  .lt-row:last-child{border:none}
+  .lt-stage{width:118px;font-size:12px;color:var(--ink);font-weight:600;flex:none}
+  .lt-track{flex:1;height:8px;background:var(--soft);border-radius:6px;overflow:hidden}
+  .lt-fill{height:100%;border-radius:6px;background:var(--violet);transition:width .5s}
+  .lt-fill.hot{background:var(--amber)}
+  .lt-days{width:48px;text-align:right;font-size:12px;font-weight:800;color:var(--navy);flex:none;font-variant-numeric:tabular-nums}
+  .lt-days.hot{color:var(--amber)}
+  .bottleneck{margin-top:12px;padding:10px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;font-size:11.5px;color:#92400E;line-height:1.5}
+  .bottleneck b{font-weight:800}
+
+  .gap-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+  .gap-row:last-child{border:none}
+  .gap-name{width:130px;font-size:12px;color:var(--ink);font-weight:600;flex:none}
+  .gap-scale{flex:1;position:relative;height:22px}
+  .gap-line{position:absolute;top:50%;left:0;right:0;height:2px;background:var(--line);transform:translateY(-50%)}
+  .gap-dot{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .gap-dot.a{background:var(--navy2)} .gap-dot.b{background:var(--violet)}
+  .gap-val{width:58px;text-align:right;font-size:11px;flex:none;font-weight:700}
+  .gap-val.ok{color:var(--green)} .gap-val.warn{color:var(--amber)}
+  .legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--sub);flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  .chan-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .chan-row:last-child{margin-bottom:0}
+  .chan-name{width:66px;font-size:12px;color:var(--ink);font-weight:600;flex:none}
+  .chan-track{flex:1;height:20px;background:var(--soft);border-radius:6px;overflow:hidden}
+  .chan-seg{height:100%;transition:width .5s}
+  .chan-nums{width:120px;text-align:right;font-size:11px;color:var(--sub);flex:none}
+  .chan-nums b{color:var(--navy);font-weight:800}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(15,23,42,.3);opacity:0;transition:.35s cubic-bezier(.22,1,.36,1);z-index:50;border-left:3px solid var(--violet)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);line-height:1.6}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CUBIG">
+        <rect x="6.3" y="6.3" width="19.4" height="19.4" rx="2.4" transform="rotate(45 16 16)" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M16 9.5 L21 15 L16 22 L11 15 Z" fill="var(--violet)"/>
+        <path d="M11 15 L16 15 L16 22 Z" fill="#B7ADFB"/>
+      </svg>
+      <div class="brand-txt">
+        <span class="wordmark">CUBIG</span>
+        <span class="sysname">채용 평가 시스템</span>
+        <p>면접관 입력과 HR 대시보드 분리 운영</p>
+      </div>
+    </div>
+    <div class="demo-badge"><b>DEMO</b> · 로컬 시연용 · 최용준</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tabInput" onclick="switchView('input')">면접관 평가 입력<span class="who">면접관용 · 링크 배포</span></button>
+    <button class="tab" id="tabDash" onclick="switchView('dash')">HR 대시보드<span class="who">HR 전용 · 전체 집계</span></button>
+    <button class="tab" id="tabReject" onclick="switchView('reject')">불합격 안내<span class="who">HR 전용 · 맞춤 문구 자동화</span></button>
+  </div>
+</header>
+
+<div class="stage">
+  <!-- ===== INPUT VIEW ===== -->
+  <div class="view on" id="viewInput">
+    <div class="device-note">면접관은 <b>이 화면만</b> 받습니다. 자기 평가만 입력하고, 전체 현황·다른 면접관 점수는 보이지 않습니다. <b>평가 독립성</b>을 위한 분리입니다.</div>
+    <div class="input-wrap panel">
+      <div class="panel-h">
+        <div class="k">Interviewer Input</div>
+        <h2>면접 평가 입력</h2>
+        <p>면접 직후 이 폼만 작성하면 HR 대시보드에 자동 반영됩니다.</p>
+      </div>
+      <form id="evalForm" onsubmit="return submitEval(event)">
+        <div class="row2">
+          <div class="field"><label>지원자</label>
+            <select id="candidate">
+              <option>김서연 (개발)</option><option>이도현 (개발)</option>
+              <option>박지훈 (기술)</option><option>최민재 (기술)</option>
+              <option>정하늘 (운영)</option><option>신규 지원자</option>
+            </select>
+          </div>
+          <div class="field"><label>직군</label>
+            <select id="jobgroup"><option>개발</option><option>기술</option><option>운영</option></select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>전형 단계</label>
+            <select id="stage" onchange="stageChanged()">
+              <option value="1">1차 · 인사팀 스크리닝</option>
+              <option value="2">2차 · 직무 면접</option>
+              <option value="3" selected>3차 · 컬처핏</option>
+              <option value="4">최종 · 대표 면접</option>
+            </select>
+          </div>
+          <div class="field"><label>면접관</label>
+            <select id="interviewer"><option>리더 A</option><option>리더 B</option><option>대표</option><option>인사담당</option></select>
+          </div>
+        </div>
+        <div class="q-block">
+          <div class="lead" id="qLead">공통질문 판정 (1~5점)</div>
+          <div id="qList"></div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>단계 판정</label>
+          <div class="pass-toggle" id="passToggle">
+            <button type="button" data-v="pass" onclick="setPass('pass')">통과</button>
+            <button type="button" data-v="fail" onclick="setPass('fail')">탈락</button>
+          </div>
+        </div>
+        <button class="submit" type="submit">평가 제출</button>
+        <p class="form-note">제출하면 HR 대시보드 집계에 반영됩니다.<br>면접관 화면에는 결과가 표시되지 않습니다.</p>
+      </form>
+    </div>
+    <div class="confirm" id="confirm">
+      <div class="big">✓ 평가가 제출되었습니다</div>
+      <div class="sm" id="confirmMsg"></div>
+      <button class="again" onclick="resetForm()">다른 지원자 평가하기</button>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD VIEW ===== -->
+  <div class="view" id="viewDash">
+    <div class="dash">
+      <div class="dash-top">
+        <div class="section-tag">HR Dashboard · 전체 집계 (HR 전용)</div>
+        <div class="dash-hint">면접관 입력이 실시간으로 반영됩니다</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="lab">누적 지원</div><div class="val" id="kpiApply">0</div><div class="sub">3개 직군</div></div>
+        <div class="kpi accent"><div class="lab">최종 합격</div><div class="val" id="kpiHire">0</div><div class="sub" id="kpiHireRate">합격률 –</div></div>
+        <div class="kpi"><div class="lab">평균 리드타임</div><div class="val" id="kpiLead">0<small>일</small></div><div class="sub">지원 → 최종</div></div>
+        <div class="kpi warn"><div class="lab">후보 이탈</div><div class="val" id="kpiDrop">0</div><div class="sub">불합격과 별도 집계</div></div>
+      </div>
+      <div class="panel"><div class="body">
+        <div class="card-h"><h3>채용 직무별 진행 현황</h3><span class="meta">본부 · 팀 · 포지션 단위 · 단계별 인원</span></div>
+        <div class="pos-head">
+          <div class="ph-title">포지션</div>
+          <div class="ph-stages">
+            <span>1차</span><span>2차</span><span>3차</span><span>최종</span><span class="done">합격</span>
+          </div>
+          <div class="ph-to">충원 / T.O</div>
+        </div>
+        <div id="posList"></div>
+      </div></div>
+      <div class="cards-2">
+        <div class="panel"><div class="body">
+          <div class="card-h"><h3>채용 퍼널 · 단계별 전환</h3><span class="meta">통과 인원 / 전환율</span></div>
+          <div id="funnel"></div>
+        </div></div>
+        <div class="panel"><div class="body">
+          <div class="card-h"><h3>단계별 리드타임</h3><span class="meta">평균 소요일</span></div>
+          <div id="leadtime"></div><div class="bottleneck" id="bottleneck"></div>
+        </div></div>
+      </div>
+      <div class="panel"><div class="body">
+        <div class="card-h"><h3>단계별 문항 분석</h3><span class="meta" id="qgridMeta">평균 점수 · 5점 만점</span></div>
+        <div class="stage-chips">
+          <button type="button" id="modeAvg" class="on" onclick="setQMode('avg')">평균 점수</button>
+          <button type="button" id="modeDisc" onclick="setQMode('disc')">변별력 (통과−탈락 Δ)</button>
+        </div>
+        <div class="qgrid" id="qgrid"></div>
+        <div class="bottleneck" id="qgridNote" style="display:none"></div>
+      </div></div>
+      <div class="cards-2">
+        <div class="panel"><div class="body">
+          <div class="card-h"><h3>면접관 간 평가 편차</h3><span class="meta">동일 지원자 · 3차 컬처핏 교차 평가</span></div>
+          <div class="stage-chips" id="gapChips"></div>
+          <div id="gap"></div>
+          <div class="legend">
+            <span><i style="background:#1E3A8A"></i>리더 A</span>
+            <span><i style="background:#6D5EF5"></i>리더 B</span>
+            <span style="margin-left:auto;color:#D97706;font-weight:700">▲ 편차 2점↑ = 조정 필요</span>
+          </div>
+          <div class="bottleneck" id="gapNote"></div>
+        </div></div>
+        <div class="panel"><div class="body">
+          <div class="card-h"><h3>유입 채널별 지원 → 합격 기여</h3><span class="meta">채널 효율</span></div>
+          <div id="channel"></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- ===== REJECT NOTICE VIEW ===== -->
+  <div class="view" id="viewReject">
+    <div class="dash">
+      <div class="dash-top">
+        <div class="section-tag">불합격 안내 자동화 (HR 전용)</div>
+        <div class="dash-hint">평가 데이터 → 문항별 사전 검수 문구 조합 → 담당자 검토 후 발송</div>
+      </div>
+      <div class="reject-grid">
+        <div class="panel"><div class="body">
+          <div class="card-h"><h3>발송 대기 · 탈락자</h3><span class="meta" id="rejCount"></span></div>
+          <div id="rejList"></div>
+        </div></div>
+        <div class="panel"><div class="body" id="rejDetail">
+          <div class="empty-hint">왼쪽에서 탈락자를 선택하면<br>평가 근거와 맞춤 안내문이 생성됩니다.</div>
+        </div></div>
+      </div>
+      <div class="bottleneck" style="margin-top:16px"><b>설계 원칙:</b> 안내 문구는 자유 생성이 아니라 <b>문항별로 사전 검수된 문구 라이브러리</b>에서 조합됩니다. 평가 기록에 없는 사유는 문장에 들어갈 수 없고, 발송 전 담당자 검토를 거칩니다.</div>
+    </div>
+  </div>
+
+<footer>
+    <b>설계 노트</b> · 전형 단계(1차 인사팀 스크리닝 → 2차 직무 → 3차 컬처핏 → 최종 대표)별로 <b>평가표를 분리</b>했습니다. 단계를 선택하면 해당 단계 전용 문항이 표시되고, 대시보드에서도 단계별로 집계를 조회합니다.<br>    · 면접관 입력과 HR 대시보드를 <b>분리</b>했습니다. 면접관은 자기 평가만 입력해 <b>평가 독립성</b>(앵커링 방지)을 지키고, 전체 현황·개인정보는 HR만 조회합니다.<br>
+    · 지원자 평가는 민감정보이므로 실제 운영 시 접근 권한 분리와 개인정보 비식별 처리를 전제로 설계합니다. (본 화면은 가상 데이터 기반 로컬 데모)
+  </footer>
+</div>
+
+<div class="toast" id="toast">✓ 반영되었습니다</div>
+
+<script>
+/* ===== 단계별 평가표 ===== */
+const STAGES={
+  1:{name:"1차 · 인사팀 스크리닝",lead:"1차 스크리닝 체크 (1~5점)",owner:"인사담당",
+     q:[
+       {cat:"요건",short:"공고 필수 요건 충족"},
+       {cat:"요건",short:"경력 사항 이력서와 일치"},
+       {cat:"동기",short:"이직 사유 명확"},
+       {cat:"동기",short:"CUBIG 지원 이유 구체적"},
+       {cat:"조건",short:"처우·입사일 조율 가능"},
+       {cat:"기본",short:"질문 이해·답변 명확"},
+     ]},
+  2:{name:"2차 · 직무 면접",lead:"2차 직무 역량 판정 (1~5점)",owner:"리더 A",
+     q:[
+       {cat:"역량",short:"담당 업무 구체적 사례로 설명"},
+       {cat:"역량",short:"직무 지식·도구 숙련도"},
+       {cat:"사례",short:"문제 해결 과정 논리적"},
+       {cat:"사례",short:"성과를 숫자로 설명"},
+       {cat:"협업",short:"협업 사례 구체적"},
+       {cat:"협업",short:"피드백 수용·개선 경험"},
+     ]},
+  3:{name:"3차 · 컬처핏",lead:"공통질문 판정 (1~5점)",owner:"리더 A",
+     q:[
+       {cat:"가치",short:"다음 할 일까지 미리 준비"},{cat:"가치",short:"끝낸 일 다시 고쳐 개선"},
+       {cat:"가치",short:"숫자·데이터로 증명"},{cat:"문화",short:"먼저 해보고 고쳐나감"},
+       {cat:"문화",short:"안 되던 문제 다른 방법으로"},{cat:"문화",short:"어떤 동료로 기억될지"},
+       {cat:"문화",short:"반복 업무 자동화·개선"},{cat:"문화",short:"스스로 배워 업무 적용"},
+       {cat:"회사",short:"CUBIG이 푸는 문제 이해"},{cat:"회사",short:"왜 CUBIG인가"},
+     ]},
+  4:{name:"최종 · 대표 면접",lead:"최종 판정 (1~5점)",owner:"대표",
+     q:[
+       {cat:"정렬",short:"회사 방향과 개인 목표 일치"},
+       {cat:"정렬",short:"3가지 가치 최종 확인"},
+       {cat:"종합",short:"장기 성장 가능성"},
+       {cat:"종합",short:"팀에 미칠 영향"},
+       {cat:"조건",short:"처우 최종 합의 가능"},
+     ]},
+};
+const catColor={"가치":"#1E3A8A","문화":"#2563EB","회사":"#6D5EF5",
+  "요건":"#1E3A8A","동기":"#2563EB","조건":"#6D5EF5","기본":"#64748B",
+  "역량":"#1E3A8A","사례":"#2563EB","협업":"#6D5EF5",
+  "정렬":"#1E3A8A","종합":"#2563EB"};
+
+let funnel=[{label:"지원",n:120},{label:"1차",n:64},{label:"2차",n:31},{label:"3차",n:14},{label:"최종",n:6}];
+let lead=[{stage:"지원 → 1차",d:2},{stage:"1차 → 2차",d:5},{stage:"2차 → 3차",d:8,hot:true},{stage:"3차 → 최종",d:3}];
+let dropouts=9;
+
+/* 단계별 문항 누적 — 통과/탈락 버킷 분리 (시연용 시드) */
+const seed=(pairs,pCnt,fCnt)=>pairs.map(([p,f])=>({pSum:p*pCnt,pCnt,fSum:f*fCnt,fCnt}));
+let qStats={
+  1:seed([[4.8,4.3],[4.5,4.4],[4.2,3.1],[3.8,2.4],[4.3,3.8],[4.5,3.7]],26,14),
+  2:seed([[4.4,3.4],[4.1,3.1],[4.0,2.8],[3.7,2.5],[4.1,3.6],[3.8,3.5]],12,8),
+  3:seed([[4.4,3.7],[3.9,3.2],[4.7,4.0],[4.3,3.4],[4.5,3.8],[4.0,3.3],[4.7,4.2],[4.3,3.6],[3.8,2.8],[3.9,3.8]],7,5),
+  4:seed([[4.4,3.6],[4.2,3.5],[4.5,3.8],[4.1,3.4],[4.2,3.9]],6,3),
+};
+const qAvg=s=>(s.pSum+s.fSum)/((s.pCnt+s.fCnt)||1);
+const pAvg=s=>s.pCnt?s.pSum/s.pCnt:0, fAvg=s=>s.fCnt?s.fSum/s.fCnt:0;
+/* 면접관 편차: 동일 지원자를 리더 A·B가 각각 평가한 3차 점수 (시연용 시드) */
+let gapData={
+  "김서연":{A:[4,4,5,4,4,4,5,4,4,4],B:[4,3,4,4,4,2,4,4,3,4]},
+  "이도현":{A:[4,3,4,3,4,3,4,3,3,2],B:[3,3,4,3,4,1,4,3,3,2]},
+};
+let gapSelected="김서연";
+let channel=[
+  {name:"원티드",apply:44,hire:3,color:"#1E3A8A"},{name:"추천",apply:22,hire:2,color:"#6D5EF5"},
+  {name:"사람인",apply:38,hire:1,color:"#3B82F6"},{name:"직접지원",apply:16,hire:0,color:"#94A3B8"},
+];
+let scores={}; let passVal=null;
+
+/* ===== 지원자 현황 (시연용 시드) =====
+   status: ing(진행중) / pass(최종합격) / fail(탈락)
+   fail인 경우 failStage와 해당 단계 문항 점수 배열 보유 */
+let candidates=[
+  {name:"김서연",job:"개발",reached:4,status:"ing"},
+  {name:"이도현",job:"개발",reached:3,status:"fail",failStage:3,fScores:[4,3,4,3,4,2,4,3,3,2],sent:false},
+  {name:"박지훈",job:"기술",reached:2,status:"fail",failStage:2,fScores:[3,2,3,2,4,3],sent:false},
+  {name:"최민재",job:"기술",reached:4,status:"pass"},
+  {name:"정하늘",job:"운영",reached:1,status:"fail",failStage:1,fScores:[4,4,2,2,4,3],sent:true},
+  {name:"한지우",job:"개발",reached:4,status:"fail",failStage:4,fScores:[2,3,4,4,3],sent:false},
+];
+
+/* ===== 문항별 사전 검수 문구 라이브러리 =====
+   평가 문항 인덱스와 1:1 매핑. 자유 생성이 아니라 검수된 문장만 조합됨. */
+const FEEDBACK={
+  1:[
+    "채용 공고에서 안내드린 필수 요건과 지원자님의 경험 사이에 간극이 있었습니다",
+    "면접에서 확인한 내용과 이력서상 경력 기술 사이에 일치하지 않는 부분이 있었습니다",
+    "이직을 결심하신 배경과 다음 커리어에서 기대하시는 바를 명확히 확인하기 어려웠습니다",
+    "'왜 CUBIG이어야 하는지'에 대해 구체적으로 확인하는 데 어려움이 있었습니다",
+    "처우 및 입사 시점에 대한 기대와 저희가 제안드릴 수 있는 조건 사이에 간극이 있었습니다",
+    "질문의 의도와 답변 사이에 간극이 있어 커뮤니케이션 측면에서 아쉬움이 있었습니다",
+  ],
+  2:[
+    "수행하신 업무를 구체적인 사례로 확인하는 데 어려움이 있었습니다",
+    "포지션에서 요구하는 직무 지식과 도구 활용 수준에 아쉬움이 있었습니다",
+    "문제 상황에서의 접근 방식과 해결 과정을 논리적으로 확인하기 어려웠습니다",
+    "말씀해주신 성과를 뒷받침하는 구체적인 근거나 수치를 확인하기 어려웠습니다",
+    "동료·유관 부서와 협업하신 구체적인 장면을 확인하는 데 어려움이 있었습니다",
+    "피드백을 받아 개선해 본 경험을 확인하기 어려웠습니다",
+  ],
+  3:[
+    "맡은 일 너머의 다음 단계까지 미리 준비해 본 경험을 확인하기 어려웠습니다",
+    "완료한 일을 다시 들여다보고 개선해 본 경험을 확인하기 어려웠습니다",
+    "일의 결과를 데이터로 증명해 본 경험을 확인하기 어려웠습니다",
+    "완벽한 계획보다 먼저 실행하고 고쳐나가는 방식의 경험을 확인하기 어려웠습니다",
+    "막힌 문제를 다른 방법으로 풀어낸 경험을 확인하기 어려웠습니다",
+    "함께 일한 동료들에게 어떤 동료로 기억되고 싶은지에 대한 답변에서 팀과의 결을 확인하기 어려웠습니다",
+    "반복되는 업무를 자동화하거나 개선해 본 경험을 확인하기 어려웠습니다",
+    "스스로 학습해 업무에 적용해 본 경험을 확인하기 어려웠습니다",
+    "CUBIG이 풀고 있는 문제에 대한 이해를 확인하는 데 어려움이 있었습니다",
+    "'왜 꼭 CUBIG이어야 하는지'에 대해 확인하기 어려웠습니다",
+  ],
+  4:[
+    "회사가 향하는 방향과 지원자님이 장기적으로 추구하시는 방향의 정렬을 확인하는 데 어려움이 있었습니다",
+    "저희 팀의 가치와 지원자님이 일하시는 방식 사이의 결을 최종적으로 확인하기 어려웠습니다",
+    "장기적으로 어떤 역할로 성장해 가실지에 대한 방향성을 확인하기 어려웠습니다",
+    "지원자님의 합류가 팀에 만들 변화를 구체적으로 그리기 어려웠습니다",
+    "처우에 대한 상호 기대의 간극을 좁히기 어려웠습니다",
+  ],
+};
+let candFilter='all'; let rejSelected=null;
+
+/* ===== 채용 포지션 (본부·팀·공고 단위, 시연용 시드) =====
+   pipe = [1차,2차,3차,최종 단계에 현재 남아있는 인원], done = 최종합격, target=목표 T/O, openDays=공고 경과일 */
+let positions=[
+  {div:"프로덕트 본부",team:"플랫폼팀",title:"백엔드 엔지니어",pipe:[8,4,2,1],done:1,target:2,openDays:24},
+  {div:"프로덕트 본부",team:"플랫폼팀",title:"프론트엔드 엔지니어",pipe:[5,2,1,0],done:0,target:1,openDays:38},
+  {div:"프로덕트 본부",team:"AI팀",title:"ML 엔지니어",pipe:[6,3,1,1],done:0,target:2,openDays:52},
+  {div:"사업 본부",team:"세일즈팀",title:"엔터프라이즈 세일즈",pipe:[4,2,2,0],done:1,target:2,openDays:19},
+  {div:"경영지원 본부",team:"피플팀",title:"채용/HR Ops",pipe:[3,2,1,1],done:0,target:1,openDays:12},
+];
+
+function curStage(){return +document.getElementById('stage').value;}
+
+function switchView(v){
+  const views={input:'viewInput',dash:'viewDash',reject:'viewReject'};
+  const tabs={input:'tabInput',dash:'tabDash',reject:'tabReject'};
+  Object.keys(views).forEach(k=>{
+    document.getElementById(views[k]).classList.toggle('on',k===v);
+    document.getElementById(tabs[k]).classList.toggle('active',k===v);
+  });
+  if(v==='dash') renderAll();
+  if(v==='reject') renderReject();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 단계 변경 → 해당 단계 평가표로 교체 + 기본 면접관 자동 지정 */
+function stageChanged(){
+  scores={};
+  const st=STAGES[curStage()];
+  document.getElementById('qLead').textContent=st.lead;
+  document.getElementById('interviewer').value=st.owner;
+  renderQuestions();
+}
+
+function renderQuestions(){
+  const st=STAGES[curStage()];
+  const box=document.getElementById('qList'); box.innerHTML='';
+  st.q.forEach((q,i)=>{
+    const row=document.createElement('div'); row.className='q-item';
+    let btns=''; for(let s=1;s<=5;s++) btns+=`<button type="button" data-s="${s}" onclick="pick(${i},${s})">${s}</button>`;
+    row.innerHTML=`<div class="qt"><b>${q.cat}</b>${q.short}</div><div class="score" id="sc${i}">${btns}</div>`;
+    box.appendChild(row);
+  });
+}
+function pick(i,s){scores[i]=s;document.querySelectorAll(`#sc${i} button`).forEach(b=>b.classList.toggle('on',+b.dataset.s===s));}
+function setPass(v){passVal=v;document.querySelectorAll('#passToggle button').forEach(b=>{b.classList.remove('on-pass','on-fail');if(b.dataset.v===v)b.classList.add(v==='pass'?'on-pass':'on-fail');});}
+
+function fmtPct(a,b){return b?Math.round(a/b*100):0;}
+function renderFunnel(){
+  const box=document.getElementById('funnel');box.innerHTML='';const max=funnel[0].n;
+  funnel.forEach((f,i)=>{
+    const w=Math.max(6,Math.round(f.n/max*100));const conv=i===0?100:fmtPct(f.n,funnel[i-1].n);
+    const row=document.createElement('div');row.className='funnel-row';
+    row.innerHTML=`<div class="funnel-label">${f.label}</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:0%">${f.n}명</div></div><div class="funnel-meta">${i===0?'유입':'전환 <b>'+conv+'%</b>'}</div>`;
+    box.appendChild(row);requestAnimationFrame(()=>{row.querySelector('.funnel-bar').style.width=w+'%';});
+  });
+}
+function renderLead(){
+  const box=document.getElementById('leadtime');box.innerHTML='';const max=Math.max(...lead.map(l=>l.d));
+  lead.forEach(l=>{
+    const row=document.createElement('div');row.className='lt-row';
+    row.innerHTML=`<div class="lt-stage">${l.stage}</div><div class="lt-track"><div class="lt-fill ${l.hot?'hot':''}" style="width:0%"></div></div><div class="lt-days ${l.hot?'hot':''}">${l.d}일</div>`;
+    box.appendChild(row);requestAnimationFrame(()=>{row.querySelector('.lt-fill').style.width=Math.round(l.d/max*100)+'%';});
+  });
+  const hot=lead.find(l=>l.hot);
+  document.getElementById('bottleneck').innerHTML=`<b>병목:</b> ${hot.stage} 구간이 평균 ${hot.d}일로 가장 김 — 지연 시 후보 이탈 위험. 리더 일정 확보·자동 리마인드로 단축 대상.`;
+}
+
+/* 단계별 문항 분석 — 평균 / 변별력 토글 */
+let qMode='avg';
+function setQMode(m){
+  qMode=m;
+  document.getElementById('modeAvg').classList.toggle('on',m==='avg');
+  document.getElementById('modeDisc').classList.toggle('on',m==='disc');
+  document.getElementById('qgridMeta').textContent=
+    m==='avg'?'평균 점수 · 5점 만점':'Δ = 통과자 − 탈락자 평균 · ▲ 0.5 미만 = 변별력 낮음';
+  renderQGrid();
+}
+function renderQGrid(){
+  const box=document.getElementById('qgrid');box.innerHTML='';
+  const lowFlags=[];
+  [1,2,3,4].forEach(stNo=>{
+    const st=STAGES[stNo];const stats=qStats[stNo];
+    const n=stats[0].pCnt+stats[0].fCnt;
+    const col=document.createElement('div');col.className='stage-col';
+    col.innerHTML=`<h4>${st.name}<small>${n}건</small></h4>`;
+    st.q.forEach((q,i)=>{
+      const row=document.createElement('div');row.className='qbar';
+      if(qMode==='avg'){
+        const avg=qAvg(stats[i]);const c=catColor[q.cat]||"#1E3A8A";
+        row.innerHTML=`<div class="qbar-top"><div class="name"><em>${q.cat}</em>${q.short}</div><div class="num">${avg.toFixed(1)}</div></div>`+
+          `<div class="track"><div class="fill" style="width:0%;background:${c}"></div></div>`;
+        col.appendChild(row);
+        requestAnimationFrame(()=>{row.querySelector('.fill').style.width=(avg/5*100)+'%';});
+      }else{
+        const d=pAvg(stats[i])-fAvg(stats[i]);const warn=d<0.5;
+        if(warn)lowFlags.push({stNo,q,d});
+        const w=Math.min(100,Math.max(4,d/1.5*100));
+        row.innerHTML=`<div class="qbar-top"><div class="name"><em>${q.cat}</em>${q.short}</div>`+
+          `<div class="num" style="color:${warn?'#D97706':'#16A34A'}">${warn?'▲ ':''}Δ${d.toFixed(1)}</div></div>`+
+          `<div class="track"><div class="fill" style="width:0%;background:${warn?'#F59E0B':'#16A34A'}"></div></div>`;
+        col.appendChild(row);
+        requestAnimationFrame(()=>{row.querySelector('.fill').style.width=w+'%';});
+      }
+    });
+    box.appendChild(col);
+  });
+  const note=document.getElementById('qgridNote');
+  if(qMode==='disc'){
+    note.style.display='';
+    note.innerHTML=lowFlags.length
+      ?`<b>해석:</b> ${lowFlags.map(f=>`${f.stNo===4?'최종':f.stNo+'차'} '${f.q.short}' Δ${f.d.toFixed(1)}`).join(' · ')} — 통과·탈락 점수차가 작아 판정에 기여하지 못하는 문항. 질문 재설계 또는 제외 검토 대상.`
+      :`<b>해석:</b> 전 문항 Δ0.5 이상 — 변별력 확보.`;
+  }else{note.style.display='none';}
+}
+
+/* ===== 채용 직무별 진행 현황 ===== */
+function renderPositions(){
+  const box=document.getElementById('posList');box.innerHTML='';
+  const groups={};
+  positions.forEach(p=>{(groups[p.div]=groups[p.div]||[]).push(p);});
+  Object.entries(groups).forEach(([div,list])=>{
+    const g=document.createElement('div');g.className='pos-group';
+    g.innerHTML=`<div class="pos-group-h">${div}</div>`;
+    list.forEach(p=>{
+      // 현재 가장 앞선 단계 = 인원이 있는 가장 높은 파이프라인 단계 (합격 제외)
+      let lead=-1; p.pipe.forEach((n,i)=>{ if(n>0)lead=i; });
+      const dotCls=['s1','s2','s3','sf'];
+      let cells='';
+      p.pipe.forEach((n,i)=>{
+        const here=(i===lead);
+        const filled=n>0?'filled':'';
+        const dot=n>0?dotCls[i]:'';
+        cells+=`<div class="pcell ${here?'is-here':''}">`+
+          `<div class="pdot ${filled} ${dot} ${here?'here':''}"></div>`+
+          `<div class="pnum ${n>0?'':'zero'}">${n>0?n:'·'}</div></div>`;
+      });
+      // 합격 셀
+      const dHere=p.done>0;
+      cells+=`<div class="pcell done">`+
+        `<div class="pdot ${p.done>0?'filled sdone':''} ${dHere?'done-here':''}"></div>`+
+        `<div class="pnum ${p.done>0?'':'zero'}" style="${p.done>0?'color:var(--green)':''}">${p.done>0?p.done:'·'}</div></div>`;
+      const filled=p.done>=p.target;
+      const slow=p.openDays>=45;
+      const row=document.createElement('div');row.className='pos-row';
+      row.innerHTML=`
+        <div class="pos-info">
+          <div class="team">${p.team}</div>
+          <div class="title">${p.title}</div>
+          <div class="open">공고 ${p.openDays}일차${slow?' · <span class="hot">장기 미충원</span>':''}</div>
+        </div>
+        <div class="pos-cells">${cells}</div>
+        <div class="pos-to"><span class="n">${p.done}</span> / ${p.target} ${filled?'<span class="ok">✓</span>':''}</div>`;
+      g.appendChild(row);
+    });
+    box.appendChild(g);
+  });
+}
+
+/* ===== 불합격 안내 자동화 ===== */
+function renderReject(){
+  const list=candidates.filter(c=>c.status==='fail');
+  document.getElementById('rejCount').textContent=`${list.filter(c=>!c.sent).length}건 대기 · ${list.filter(c=>c.sent).length}건 발송됨`;
+  const box=document.getElementById('rejList');box.innerHTML='';
+  list.forEach(c=>{
+    const st=STAGES[c.failStage];
+    const lows=c.fScores.map((s,i)=>({s,i})).filter(x=>x.s<=3).sort((a,b)=>a.s-b.s).slice(0,2);
+    const item=document.createElement('div');item.className='rej-item'+(rejSelected===c.name?' on':'');
+    item.onclick=()=>{rejSelected=c.name;renderReject();};
+    item.innerHTML=`<div class="top"><span class="nm">${c.name} <span style="font-weight:600;color:var(--sub);font-size:11px">${c.job}</span></span>`+
+      (c.sent?`<span class="sent-tag">✓ 발송됨</span>`:`<span class="st">${st.name} 탈락</span>`)+`</div>`+
+      `<div class="lo">저점 문항: ${lows.map(x=>`'${st.q[x.i].short}' ${x.s}점`).join(' · ')}</div>`;
+    box.appendChild(item);
+  });
+  renderRejDetail();
+}
+function renderRejDetail(){
+  const box=document.getElementById('rejDetail');
+  const c=candidates.find(x=>x.name===rejSelected&&x.status==='fail');
+  if(!c){box.innerHTML='<div class="empty-hint">왼쪽에서 탈락자를 선택하면<br>평가 근거와 맞춤 안내문이 생성됩니다.</div>';return;}
+  const st=STAGES[c.failStage];
+  let basis='<div class="rej-sec">평가 근거 · '+st.name+'</div>';
+  c.fScores.forEach((s,i)=>{
+    const low=s<=3;const col=low?'#DC2626':'#1E3A8A';
+    basis+=`<div class="basis-row"><div class="basis-name"><em>${st.q[i].cat}</em>${st.q[i].short}</div>`+
+      `<div class="basis-track"><div class="basis-fill" style="width:${s/5*100}%;background:${col}"></div></div>`+
+      `<div class="basis-num" style="color:${col}">${s}</div></div>`;
+  });
+  const highs=c.fScores.map((s,i)=>({s,i})).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s);
+  const lows=c.fScores.map((s,i)=>({s,i})).filter(x=>x.s<=3).sort((a,b)=>a.s-b.s).slice(0,2);
+  const strength=highs.length?`면접 과정에서 ${highs.slice(0,2).map(x=>`'${st.q[x.i].short}'`).join(', ')} 측면은 긍정적으로 평가되었습니다.\n`:``;
+  const reasons=lows.map(x=>`다만, ${FEEDBACK[c.failStage][x.i]}.`).join('\n');
+  const letter=`${c.name}님 안녕하세요,\nCUBIG 채용팀입니다.\n\n먼저 CUBIG에 관심을 가져주시고, 귀한 시간을 내어 ${st.name} 과정까지 참여해 주셔서 감사합니다.\n${c.name}님과 지금 단계의 CUBIG이 잘 맞을지 오늘까지 고민한 결과, 아쉽게도 이번에는 좋은 소식을 전해드리지 못하게 되었습니다.\n\n${strength}${reasons}\n\n짧은 면접만으로 ${c.name}님의 역량과 경험을 온전히 파악할 수 없다는 점을 알기에 조심스럽지만, 서로의 성장을 위해 솔직한 피드백을 함께 전해드립니다.\n가까운 시일 내에 더 좋은 기회로 다시 만나 뵐 수 있기를 바랍니다.\n\n감사합니다.\nCUBIG 채용팀 드림`;
+  box.innerHTML=basis+
+    `<div class="rej-sec" style="margin-top:18px">자동 생성 안내문 <span style="color:var(--sub);font-weight:600;text-transform:none">— 저점 문항 → 검수 문구 자동 매핑</span></div>`+
+    `<div class="letter" id="letterText">${letter}</div>`+
+    `<div class="letter-actions">`+
+    `<button onclick="copyLetter()">문안 복사</button>`+
+    (c.sent?`<button disabled style="opacity:.5">발송 완료</button>`
+           :`<button class="primary" onclick="markSent('${c.name}')">검토 완료 · 발송 처리</button>`)+
+    `</div>`;
+}
+function copyLetter(){
+  const t=document.getElementById('letterText').innerText;
+  navigator.clipboard&&navigator.clipboard.writeText(t);
+  const toast=document.getElementById('toast');
+  toast.textContent='✓ 안내문이 복사되었습니다';toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),2000);
+}
+function markSent(name){
+  const c=candidates.find(x=>x.name===name);if(c)c.sent=true;
+  renderReject();
+  const toast=document.getElementById('toast');
+  toast.textContent='✓ 발송 처리되었습니다';toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),2000);
+}
+
+function renderGap(){
+  const chips=document.getElementById('gapChips');chips.innerHTML='';
+  Object.keys(gapData).forEach(nm=>{
+    const b=document.createElement('button');b.type='button';
+    b.textContent=nm;b.className=nm===gapSelected?'on':'';
+    b.onclick=()=>{gapSelected=nm;renderGap();};
+    chips.appendChild(b);
+  });
+  const d=gapData[gapSelected];const stQ=STAGES[3].q;
+  const box=document.getElementById('gap');box.innerHTML='';
+  let worst=null;
+  stQ.forEach((q,i)=>{
+    const a=d.A[i],b=d.B[i];const diff=Math.abs(a-b);const warn=diff>=2;
+    if(!worst||diff>worst.diff)worst={q,diff,a,b};
+    const posA=(a-1)/4*100,posB=(b-1)/4*100;
+    const row=document.createElement('div');row.className='gap-row';
+    row.innerHTML=`<div class="gap-name">${q.short}</div><div class="gap-scale"><div class="gap-line"></div><div class="gap-dot a" style="left:${posA}%"></div><div class="gap-dot b" style="left:${posB}%"></div></div><div class="gap-val ${warn?'warn':'ok'}">${warn?'▲ ':''}Δ${diff}</div>`;
+    box.appendChild(row);
+  });
+  const note=document.getElementById('gapNote');
+  note.innerHTML=worst.diff>=2
+    ?`<b>해석:</b> '${worst.q.short}'에서 같은 지원자에게 리더 A ${worst.a}점, 리더 B ${worst.b}점 (Δ${worst.diff}). 같은 답변을 다른 기준으로 채점 중 — 이 문항의 판정 기준(Green/Red Flag) 캘리브레이션 필요.`
+    :`<b>해석:</b> 이 지원자에 대한 두 면접관의 판정 기준이 정렬되어 있음 (최대 Δ${worst.diff}).`;
+}
+function renderChannel(){
+  const box=document.getElementById('channel');box.innerHTML='';const maxApply=Math.max(...channel.map(c=>c.apply));
+  channel.forEach(c=>{
+    const applyW=Math.round(c.apply/maxApply*100);const hireRate=fmtPct(c.hire,c.apply);
+    const row=document.createElement('div');row.className='chan-row';
+    row.innerHTML=`<div class="chan-name">${c.name}</div><div class="chan-track"><div class="chan-seg" style="width:0%;background:${c.color}"></div></div><div class="chan-nums">지원 <b>${c.apply}</b> · 합격 <b>${c.hire}</b> (${hireRate}%)</div>`;
+    box.appendChild(row);requestAnimationFrame(()=>{row.querySelector('.chan-seg').style.width=applyW+'%';});
+  });
+}
+function renderKPI(){
+  const apply=funnel[0].n,hire=funnel[funnel.length-1].n;
+  document.getElementById('kpiApply').textContent=apply;
+  document.getElementById('kpiHire').textContent=hire;
+  document.getElementById('kpiHireRate').textContent='합격률 '+fmtPct(hire,apply)+'%';
+  document.getElementById('kpiLead').innerHTML=lead.reduce((s,l)=>s+l.d,0)+'<small>일</small>';
+  document.getElementById('kpiDrop').textContent=dropouts;
+}
+function renderAll(){renderKPI();renderPositions();renderFunnel();renderLead();renderQGrid();renderGap();renderChannel();}
+
+function submitEval(e){
+  e.preventDefault();
+  const stage=curStage();
+  const iv=document.getElementById('interviewer').value;
+  const cand=document.getElementById('candidate').value;
+  let applied=0;
+  const bucket=(passVal==='fail')?'f':'p';
+  Object.entries(scores).forEach(([i,s])=>{qStats[stage][i][bucket+'Sum']+=s;qStats[stage][i][bucket+'Cnt']++;applied++;});
+  if(passVal==='pass'&&funnel[stage])funnel[stage].n++;
+  /* 불합격 안내 큐 반영 (탈락자 기록) */
+  const cName=cand.replace(/\s*\(.+\)$/,'');
+  let rec=candidates.find(x=>x.name===cName);
+  if(!rec){rec={name:cName,job:document.getElementById('jobgroup').value,reached:stage,status:'ing'};candidates.push(rec);}
+  if(passVal==='fail'){
+    rec.status='fail';rec.failStage=stage;rec.sent=false;
+    rec.fScores=STAGES[stage].q.map((_,i)=>scores[i]!==undefined?scores[i]:3);
+  }else if(passVal==='pass'){
+    if(stage===4){rec.status='pass';rec.reached=4;}
+    else{rec.status='ing';rec.reached=Math.max(rec.reached||1,stage+1);}
+  }
+  document.getElementById('evalForm').style.display='none';
+  const c=document.getElementById('confirm');c.classList.add('show');
+  document.getElementById('confirmMsg').innerHTML=
+    `${cand} · ${STAGES[stage].name} · ${iv} 평가가 접수되었습니다.<br>${applied?'문항 '+applied+'개':'판정'}가 HR 대시보드 집계에 반영됩니다.`;
+  const t=document.getElementById('toast');
+  t.textContent=`✓ HR 대시보드에 반영됨`;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+  return false;
+}
+function resetForm(){
+  scores={};passVal=null;renderQuestions();
+  document.querySelectorAll('#passToggle button').forEach(b=>b.classList.remove('on-pass','on-fail'));
+  document.getElementById('confirm').classList.remove('show');
+  document.getElementById('evalForm').style.display='';
+}
+
+stageChanged();renderAll();
+</script>
+</body>
+</html>
